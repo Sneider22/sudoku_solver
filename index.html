@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Solucionador de Sudoku</title>
+    <meta name="description" content="Escribe tu sudoku de 6x6, 9x9 o 16x16 y resuélvelo al instante." />
+    <meta property="og:title" content="Solucionador de Sudoku" />
+    <meta property="og:description" content="Escribe tu sudoku de 6x6, 9x9 o 16x16 y resuélvelo al instante." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔢</text></svg>" />
+    <!-- Aplica el tema guardado antes de pintar la página, para que no parpadee -->
+    <script>
+      try {
+        var t = localStorage.getItem('theme') ||
+          (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -30,6 +42,7 @@
           <div class="buttons">
             <button id="btn-validate">Validar</button>
             <button id="btn-solve">Resolver</button>
+            <button id="btn-example" class="secondary">Ejemplo</button>
             <button id="btn-clear" class="secondary">Limpiar</button>
           </div>
         </div>
@@ -45,10 +58,10 @@
           El objetivo es rellenar el tablero de forma que cada fila, cada columna y
           cada subcuadrícula contengan todos los símbolos permitidos sin repetir.
         </p>
-        <ul>
-          <li><strong>6x6:</strong> símbolos 1–6. Subcuadrículas de 2x3.</li>
-          <li><strong>9x9:</strong> símbolos 1–9. Subcuadrículas de 3x3.</li>
-          <li><strong>16x16:</strong> símbolos 0–9 y A–F. Subcuadrículas de 4x4.</li>
+        <ul class="sizes">
+          <li><strong>6x6</strong> símbolos 1–6 <span>Subcuadrículas de 2x3</span></li>
+          <li><strong>9x9</strong> símbolos 1–9 <span>Subcuadrículas de 3x3</span></li>
+          <li><strong>16x16</strong> símbolos 0–9 y A–F <span>Subcuadrículas de 4x4</span></li>
         </ul>
         <p>
           Puedes introducir tu propio Sudoku (por ejemplo, del periódico). Usa

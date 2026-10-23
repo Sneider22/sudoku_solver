@@ -8,6 +8,7 @@
   const btnValidate = document.getElementById('btn-validate');
   const btnSolve = document.getElementById('btn-solve');
   const btnClear = document.getElementById('btn-clear');
+  const btnExample = document.getElementById('btn-example');
   const messageEl = document.getElementById('message');
   const tabButtons = Array.from(document.querySelectorAll('.tab-button'));
   const tabResolver = document.getElementById('tab-resolver');
@@ -107,6 +108,8 @@
   function onCellInput(e) {
     const { symbols } = getConfig();
     const input = e.target;
+    const cell = input.closest('.cell');
+    cell.classList.remove('solved');
     let v = input.value.toUpperCase();
     // Aceptar solo símbolos válidos
     if (!symbols.includes(v)) {
@@ -117,6 +120,12 @@
       input.value = first || '';
     } else {
       input.value = v;
+    }
+    // Al escribir un número salta sola a la siguiente celda
+    if (input.value) {
+      const { n } = getConfig();
+      const i = Number(cell.dataset.r) * n + Number(cell.dataset.c) + 1;
+      if (i < n * n) focusCell(Math.floor(i / n), i % n);
     }
   }
 
@@ -204,50 +213,97 @@
     return ok;
   }
 
-  // Solver (backtracking)
-  function solve(grid) {
+  // Solver (backtracking que siempre prueba primero la celda con menos opciones,
+  // así resuelve hasta los sudokus más difíciles en milisegundos sin trabar la página).
+  // Cada fila, columna y subcuadrícula guarda sus números usados como bits para ir rápido.
+  // Devuelve cuántas soluciones encontró (hasta `limit`) y la primera de ellas.
+  const MAX_STEPS = 300000; // tope de seguridad para que la página nunca se congele
+
+  function solve(grid, limit = 1, shuffle = false) {
     const { n, subR, subC, symbols } = getConfig();
+    const full = (1 << n) - 1;
+    const boxOf = (r, c) => Math.floor(r / subR) * (n / subC) + Math.floor(c / subC);
+    const rows = Array(n).fill(0), cols = Array(n).fill(0), boxes = Array(n).fill(0);
+    const cells = Array(n * n).fill(-1);
 
-    function findEmpty() {
-      for (let r = 0; r < n; r++) {
-        for (let c = 0; c < n; c++) {
-          if (grid[r][c] === '') return [r, c];
-        }
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        if (grid[r][c] === '') continue;
+        const s = symbols.indexOf(grid[r][c]);
+        rows[r] |= 1 << s;
+        cols[c] |= 1 << s;
+        boxes[boxOf(r, c)] |= 1 << s;
+        cells[r * n + c] = s;
       }
-      return null;
     }
 
-    function isSafe(r, c, val) {
-      // fila
-      for (let x = 0; x < n; x++) if (grid[r][x] === val) return false;
-      // columna
-      for (let x = 0; x < n; x++) if (grid[x][c] === val) return false;
-      // subgrid
-      const br = Math.floor(r / subR) * subR;
-      const bc = Math.floor(c / subC) * subC;
-      for (let i = 0; i < subR; i++) {
-        for (let j = 0; j < subC; j++) {
-          if (grid[br + i][bc + j] === val) return false;
-        }
-      }
-      return true;
-    }
+    let count = 0;
+    let solution = null;
+    let steps = 0;
+
+    const popcount = (m) => { let k = 0; while (m) { m &= m - 1; k++; } return k; };
+    const options = (mask) => {
+      const out = [];
+      for (let s = 0; s < n; s++) if (mask & (1 << s)) out.push(s);
+      return shuffle ? out.sort(() => Math.random() - 0.5) : out;
+    };
 
     function backtrack() {
-      const empty = findEmpty();
-      if (!empty) return true;
-      const [r, c] = empty;
-      for (const val of symbols) {
-        if (isSafe(r, c, val)) {
-          grid[r][c] = val;
-          if (backtrack()) return true;
-          grid[r][c] = '';
+      if (++steps > MAX_STEPS) throw new Error('demasiado difícil');
+      let best = -1, bestMask = 0, bestCount = n + 1;
+      for (let i = 0; i < n * n; i++) {
+        if (cells[i] !== -1) continue;
+        const r = (i / n) | 0, c = i % n;
+        const mask = full & ~(rows[r] | cols[c] | boxes[boxOf(r, c)]);
+        const k = popcount(mask);
+        if (k < bestCount) {
+          best = i; bestMask = mask; bestCount = k;
+          if (k <= 1) break;
         }
       }
+      if (best === -1) {
+        count++;
+        solution = Array.from({ length: n }, (_, r) => cells.slice(r * n, r * n + n).map((s) => symbols[s]));
+        return count >= limit;
+      }
+      const r = (best / n) | 0, c = best % n, b = boxOf(r, c);
+      for (const s of options(bestMask)) {
+        const bit = 1 << s;
+        cells[best] = s; rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit;
+        if (backtrack()) return true;
+        rows[r] ^= bit; cols[c] ^= bit; boxes[b] ^= bit;
+      }
+      cells[best] = -1;
       return false;
     }
 
-    return backtrack();
+    let tooHard = false;
+    try {
+      backtrack();
+    } catch (e) {
+      tooHard = true;
+    }
+    return { count, solution, tooHard };
+  }
+
+  // Ejemplo: arma un tablero lleno al azar y le quita números mientras siga teniendo una sola solución
+  function makeExample() {
+    const { n } = getConfig();
+    const empty = Array.from({ length: n }, () => Array(n).fill(''));
+    const puzzle = solve(empty, 1, true).solution;
+    const blanksWanted = Math.round(n * n * (n === 16 ? 0.5 : 0.6));
+    const cells = Array.from({ length: n * n }, (_, i) => i).sort(() => Math.random() - 0.5);
+    let blanks = 0;
+    for (const i of cells) {
+      if (blanks >= blanksWanted) break;
+      const r = Math.floor(i / n), c = i % n;
+      const keep = puzzle[r][c];
+      puzzle[r][c] = '';
+      const check = solve(puzzle.map((row) => row.slice()), 2);
+      if (check.count === 1 && !check.tooHard) blanks++;
+      else puzzle[r][c] = keep;
+    }
+    return puzzle;
   }
 
   // Mensajes
@@ -262,7 +318,7 @@
   sizeSelect.addEventListener('change', renderBoard);
   btnClear.addEventListener('click', () => {
     boardEl.querySelectorAll('input').forEach((i) => (i.value = ''));
-    boardEl.querySelectorAll('.cell').forEach((cell) => cell.classList.remove('error', 'valid'));
+    boardEl.querySelectorAll('.cell').forEach((cell) => cell.classList.remove('error', 'valid', 'solved'));
     clearMessage();
   });
 
@@ -279,16 +335,52 @@
       setMessage('Corrige los conflictos antes de resolver.', 'bad');
       return;
     }
-    const copy = grid.map((row) => row.slice());
-    const solved = solve(copy);
-    if (solved) {
-      writeBoard(copy);
-      boardEl.querySelectorAll('.cell').forEach((cell) => cell.classList.remove('error'));
-      setMessage('Solución encontrada.', 'ok');
+    const { count, solution, tooHard } = solve(grid.map((row) => row.slice()), 2);
+    if (count > 0) {
+      writeBoard(solution);
+      // Los números que puso el programa se ven en otro color
+      boardEl.querySelectorAll('.cell').forEach((cell) => {
+        cell.classList.remove('error');
+        if (grid[cell.dataset.r][cell.dataset.c] === '') cell.classList.add('solved');
+      });
+      if (count > 1) {
+        setMessage('Solución encontrada, pero este sudoku tiene más de una. Revisa que lo hayas copiado bien.', 'ok');
+      } else {
+        setMessage('Solución encontrada.', 'ok');
+      }
+    } else if (tooHard) {
+      setMessage('Este sudoku es demasiado enredado: probablemente le falta o le sobra algún número.', 'bad');
     } else {
       setMessage('No se encontró solución para esta configuración.', 'bad');
     }
   });
+
+  btnExample.addEventListener('click', () => {
+    btnClear.click();
+    writeBoard(makeExample());
+    setMessage('Ejemplo cargado. Pulsa Resolver para verlo resuelto.');
+  });
+
+  // Moverse entre celdas con las flechas
+  boardEl.addEventListener('keydown', (e) => {
+    const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    const move = moves[e.key];
+    if (!move) return;
+    const cell = e.target.closest('.cell');
+    const { n } = getConfig();
+    const r = (Number(cell.dataset.r) + move[0] + n) % n;
+    const c = (Number(cell.dataset.c) + move[1] + n) % n;
+    focusCell(r, c);
+    e.preventDefault();
+  });
+
+  function focusCell(r, c) {
+    const input = boardEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"] input`);
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }
 
   // Tabs
   tabButtons.forEach((btn) => {

@@ -191,6 +191,37 @@ button.secondary:hover { box-shadow: 0 0 0 2px color-mix(in oklab, var(--text) 2
 .cell input:disabled { color: #93a2b8; opacity: .9; }
 .cell.error { background: rgba(239, 68, 68, 0.2); }
 .cell.valid { background: rgba(34, 197, 94, 0.12); }
+.cell.solved input { color: var(--primary); }
+
+/* Pestaña de reglas */
+#tab-reglas {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  background: var(--panel);
+  border: 1px solid #23283a;
+  border-radius: 10px;
+  line-height: 1.6;
+}
+#tab-reglas h2 { margin: 0 0 8px; font-size: 1.3rem; }
+#tab-reglas p { color: var(--muted); }
+#tab-reglas em { color: var(--text); font-style: normal; font-weight: 700; }
+.sizes {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+.sizes li {
+  padding: 12px 14px;
+  border: 1px solid var(--cell-border);
+  border-radius: 8px;
+  background: var(--cell-bg);
+}
+.sizes strong { display: block; font-size: 1.4rem; color: var(--primary); }
+.sizes span { display: block; font-size: .85rem; color: var(--muted); }
 
 .message { margin-top: 12px; min-height: 24px; color: var(--muted); }
 .message.ok { color: var(--accent); }
