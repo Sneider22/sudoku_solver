@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Solucionador de Sudoku</title>
-    <meta name="description" content="Escribe tu sudoku de 6x6, 9x9 o 16x16, o cárgalo desde una foto, y resuélvelo al instante." />
+    <meta name="description" content="Escribe tu sudoku de 6x6, 9x9 o 16x16 y resuélvelo al instante." />
     <meta property="og:title" content="Solucionador de Sudoku" />
-    <meta property="og:description" content="Escribe tu sudoku de 6x6, 9x9 o 16x16, o cárgalo desde una foto, y resuélvelo al instante." />
+    <meta property="og:description" content="Escribe tu sudoku de 6x6, 9x9 o 16x16 y resuélvelo al instante." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%235b7cfa%22/><path d=%22M9 4v16M15 4v16M4 9h16M4 15h16%22 stroke=%22white%22 stroke-width=%221.6%22/></svg>" />
     <!-- Aplica el tema guardado antes de pintar la página, para que no parpadee -->
     <script>
@@ -79,10 +79,6 @@
             </div>
 
             <div class="panel-block tools">
-              <button id="btn-photo" class="btn btn-ghost">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" /><circle cx="12" cy="13" r="3.5" /></svg>
-                Desde foto
-              </button>
               <button id="btn-example" class="btn btn-ghost">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><circle cx="9" cy="9" r="1.2" /><circle cx="15" cy="15" r="1.2" /><circle cx="15" cy="9" r="1.2" /><circle cx="9" cy="15" r="1.2" /></svg>
                 Ejemplo
@@ -99,7 +95,6 @@
           </aside>
         </div>
 
-        <input type="file" id="photo-input" accept="image/*" hidden />
       </section>
 
       <section id="tab-reglas" class="tab-content">
@@ -118,33 +113,11 @@
           <ul class="howto">
             <li><strong>Resolver</strong> completa el tablero con una solución, si existe. Los números que agrega el programa se muestran en otro color.</li>
             <li><strong>Validar</strong> revisa si los números que escribiste cumplen las reglas y marca en rojo los que chocan.</li>
-            <li><strong>Desde foto</strong> lee un sudoku de 9×9 a partir de una foto o captura (también puedes pegarla con Ctrl+V). Ajusta el recuadro a los bordes de la cuadrícula y revisa los números antes de resolver.</li>
             <li><strong>Ejemplo</strong> genera un sudoku nuevo con una única solución.</li>
           </ul>
         </div>
       </section>
     </main>
-
-    <!-- Ventana para recortar la foto del sudoku antes de leer los números -->
-    <div id="ocr-modal" class="ocr-modal" hidden>
-      <div class="ocr-panel" role="dialog" aria-modal="true" aria-labelledby="ocr-title">
-        <h2 id="ocr-title">Cargar desde una foto</h2>
-        <p id="ocr-status" class="ocr-status"></p>
-        <div class="ocr-stage">
-          <img id="ocr-img" alt="Imagen del sudoku" />
-          <div id="ocr-box" class="ocr-box">
-            <span data-handle="tl"></span>
-            <span data-handle="tr"></span>
-            <span data-handle="bl"></span>
-            <span data-handle="br"></span>
-          </div>
-        </div>
-        <div class="ocr-actions">
-          <button id="btn-ocr-cancel" class="btn btn-ghost">Cancelar</button>
-          <button id="btn-ocr-read" class="btn btn-primary">Leer números</button>
-        </div>
-      </div>
-    </div>
 
     <footer class="app-footer">
       <small>Sneider22 · 2025</small>
