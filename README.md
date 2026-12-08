@@ -4,11 +4,11 @@
 
 Aplicación web para resolver sudokus de 6×6, 9×9 y 16×16. Se escriben los números del tablero y se resuelve al instante.
 
-[![Ver sitio](https://img.shields.io/badge/Ver_sitio-sudoku--solver-5B7CFA?style=for-the-badge&logo=vercel&logoColor=white)](https://sudoku-solver-chi-six.vercel.app)
+[![Ver sitio](docs/badges/ver-sitio-sudoku-solver.svg)](https://sudoku-solver-chi-six.vercel.app)
 
-![HTML5](https://img.shields.io/badge/HTML5-0D233A?style=for-the-badge&logo=html5&logoColor=E34F26)
-![CSS3](https://img.shields.io/badge/CSS3-0D233A?style=for-the-badge&logo=css3&logoColor=1572B6)
-![JavaScript](https://img.shields.io/badge/JavaScript-0D233A?style=for-the-badge&logo=javascript&logoColor=F7DF1E)
+![HTML5](docs/badges/html5.svg)
+![CSS3](docs/badges/css3.svg)
+![JavaScript](docs/badges/javascript.svg)
 
 </div>
 
@@ -50,4 +50,4 @@ sudoku_solver/
 
 Desarrollado por **Sneider Araque**.
 
-[![GitHub](https://img.shields.io/badge/GitHub-Sneider22-0D233A?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Sneider22)
+[![GitHub](docs/badges/github-sneider22.svg)](https://github.com/Sneider22)
